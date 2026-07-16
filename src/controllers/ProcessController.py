@@ -3,6 +3,7 @@ from .ProjectController import ProjectController
 import os
 from langchain_community.document_loaders import TextLoader
 from langchain_community.document_loaders import PyMuPDFLoader
+from langchain.text_splitter import RecursiveCharacterTextSplitter
 from models import ProcessingEnum
 
 
@@ -36,3 +37,27 @@ class ProcessController(BaseController):
         if loader is None: # if the loader is None, return None
             return None
         return loader.load() # load the file and return its content
+
+    def process_file_content(self,file_content:list, file_id:str, chunk_size:int=100, overlap_size:int=20):
+        """Process the content of the file."""
+
+        text_splitter = RecursiveCharacterTextSplitter(
+            chunk_size=chunk_size, # size of each chunk
+            chunk_overlap=overlap_size, # overlap between chunks
+            length_function=len # function to calculate the length of each chunk
+        )
+
+        file_content_texts=[
+            rec.page_content for rec in file_content # get the text content of each page in the file content because loader.load() returns a list of Document objects, and each Document object has a page_content attribute that contains the text content of the page
+        ]
+
+        file_content_metadata=[
+            rec.metadata for rec in file_content # get the metadata of each page in the file content
+        ]
+
+        chunks=text_splitter.create_documents(
+            file_content_texts, # split the text content of the file into chunks
+            metadatas=file_content_metadata # add the metadata of each page to the corresponding chunk
+        )
+
+        return chunks # return the list of chunks
