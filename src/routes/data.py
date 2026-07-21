@@ -1,3 +1,4 @@
+# ids in mognodb should be Object Id but in json str
 from fastapi import FastAPI, APIRouter, Depends, UploadFile, File, status, Request
 from fastapi.responses import JSONResponse
 import os
@@ -9,7 +10,9 @@ import logging
 from .schemas.data import ProcessRequest
 from models.ProjectModel import ProjectModel
 from models.ChunkModel import ChunkModel
-from models.db_schemas import DataChunk
+from models.AssetModel import AssetModel
+from models.db_schemas import DataChunk, Asset
+from models.enums.AssetTypeEnum import AssetTypeEnum
 
 logger= logging.getLogger('uvicorn.error') # create a logger object to log error messages in the server logs(uvicorn.error is the default logger name used by FastAPI)
 
@@ -58,10 +61,24 @@ async def upload_data(request: Request, project_id: str, file: UploadFile, # req
             content={"signal": ResponseSignal.FILE_UPLOAD_FAILED.value}
         )
 
+    # store the assets into the database
+    asset_model= await AssetModel.create_instance(
+        db_client=request.app.db_client
+    )
+
+    asset_resource= Asset(
+        asset_project_id=project.id,
+        asset_type=AssetTypeEnum.FILE.value,
+        asset_name=file_id,
+        asset_size=os.path.getsize(file_path)
+    )
+
+    asset_record =await asset_model.create_asset(asset=asset_resource)
+
     return JSONResponse(
             content={ # donot expose data to user that he doesnot need to know
                 "signal": ResponseSignal.FILE_UPLOAD_SUCCESS.value, 
-                "file_id": file_id,
+                "file_id": str(asset_record.id),
                 }
         )
 

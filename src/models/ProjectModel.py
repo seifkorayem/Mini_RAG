@@ -37,7 +37,7 @@ class ProjectModel(BaseDataModel):
 
         result=await self.collection.insert_one(project.dict(by_alias=True, # by_alias means you can get the value it's alias
                                                                 exclude_unset=True)) # exclude any variable that is None
-        project._id=result.inserted_id
+        project.id=result.inserted_id
         return project
 
     async def get_project_or_create_one(self,project_id:str):
