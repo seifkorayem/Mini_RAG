@@ -1,4 +1,25 @@
 # mini-rag
+## Installation
+### Setup the environment variables
+$ cp .env.example .env
+...
+
+Set your environment variables in the .env file. Like 'OPENAI_API_KEY' value.
+
+## Run Docker Compose Services
+
+'''bash
+$ cd docker
+$ sudo docker compose up -d 
+'''
+
+- update '.env' with your credentials
+
+## Run the FastAPI server
+
+'''bash
+$ uvicorn main:app --reload --host 0.0.0.0 --port 5000
+
 
 This is a minimal implementation of the RAG model for question answering.
 
