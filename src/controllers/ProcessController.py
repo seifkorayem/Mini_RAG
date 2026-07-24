@@ -24,6 +24,8 @@ class ProcessController(BaseController):
         file_ext=self.get_file_extension(file_id=file_id) 
         file_path=os.path.join(self.project_path, file_id)
 
+        if not os.path.exists(file_path):
+            return None
         if file_ext == ProcessingEnum.TXT.value: # if the file extension is .txt, use the TextLoader to load the file
             return TextLoader(file_path, encoding='utf-8') # load the file with utf-8 encoding, encoding is important because it tells the loader how to interpret the bytes in the file as characters, and utf-8 is a widely used encoding that can represent a wide range of characters from different languages and scripts, because the file can be in for ex: arabic this can be a problem. 
         if file_ext == ProcessingEnum.PDF.value: # if the file extension is .pdf, use the PyMuPDFLoader to load the file
@@ -38,7 +40,7 @@ class ProcessController(BaseController):
             return None
         return loader.load() # load the file and return its content
 
-    def process_file_content(self,file_content:list, file_id:str, chunk_size:int=100, overlap_size:int=20):
+    def process_file_content(self,file_content:list, file_id:str, chunk_size:int=100, overlap_size:int=20,chunk_asset_id=str):
         """Process the content of the file."""
 
         text_splitter = RecursiveCharacterTextSplitter(
