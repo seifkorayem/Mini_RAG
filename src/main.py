@@ -1,9 +1,9 @@
 from fastapi import FastAPI
 from routes import base, data
-from motor.motor_asyncio import AsyncIOMotorClient
+from motor.motor_asyncio import AsyncIOMotorClient # provides async calls with mongodb to make the app faster because fastapi is working async
 from helpers.config import get_settings
 
-app=FastAPI()
+app=FastAPI() # i can save values in app and see it from any other route
 
 @app.on_event("startup")
 async def startup_db_client():

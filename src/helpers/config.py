@@ -1,3 +1,4 @@
+# base settings converts .env into class 
 from pydantic_settings import BaseSettings,SettingsConfigDict
 
 class Settings(BaseSettings):
